@@ -172,10 +172,9 @@ function coverCard() {
 }
 function endCard() {
   const c = el('div', 'tc');
-  c.append(el('p', 'tc-kicker', 'End of highlights'), el('p', 'tc-title tc-small', 'Every full talk is in the year folders.'));
+  c.append(el('p', 'tc-kicker', 'End of highlights'), el('p', 'tc-title', 'Explore every talk'));
   const row = el('p', 'tc-row');
   for (const y of years) row.append(btn('tc-link', `${y} →`, () => openFolder(y)));
-  row.append(btn('tc-link muted', 'Back to the cover', () => turn(0)));
   c.append(row); return c;
 }
 

@@ -67,6 +67,18 @@ figure{margin:2.5em 0 3em}figure img,figure video{display:block;width:100%;heigh
 @media(max-width:360px){.home{font-size:16px}.brand-tools{gap:8px}.back{max-width:100px;font-size:12px}}
 </style>
 <noscript><style>.mode{display:none}</style></noscript>
+<!-- Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4L5FDVN34G');
+  // Analytics waits for load and idle so it never competes with the page.
+  addEventListener('load', function () {
+    var add = function () { var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-4L5FDVN34G'; document.head.appendChild(s); };
+    if (window.requestIdleCallback) requestIdleCallback(add, {timeout: 3000}); else setTimeout(add, 1000);
+  }, {once: true});
+</script>
 </head>
 <body>
 <header class="top"><div class="brand-tools"><a class="home" href="../">Emily Lai</a><div class="mode" role="group" aria-label="Color scheme"><button type="button" data-mode="light" aria-pressed="true" aria-label="Light mode" title="Light mode"><svg aria-hidden="true"><use href="../assets/icons.svg#sun"></use></svg></button><button type="button" data-mode="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg aria-hidden="true"><use href="../assets/icons.svg#moon"></use></svg></button></div></div><a class="back" href="../">← Back to emilylai.com</a></header>

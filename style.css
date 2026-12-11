@@ -114,6 +114,12 @@ html[data-theme="dark"] .mode::before{transform:translateX(30px)}
 .pane .list li.cur:hover{background:var(--sel)}
 .pane .list li>span:last-child>a{display:block;min-height:24px}
 .pane .list li.cur{background:var(--sel)}
+/* A pinned entry: manila tint and a small folder, matching /presentations/ */
+.pane .list li.pin{background:#F6EBD3}
+.pane .list li.pin:hover,.pane .list li.pin.cur{background:#EEDDB8}
+html[data-theme="dark"] .pane .list li.pin{background:#352D20}
+html[data-theme="dark"] .pane .list li.pin:hover,html[data-theme="dark"] .pane .list li.pin.cur{background:#433825}
+.pane .list li.pin .lbl::before{content:"";display:inline-block;width:15px;height:11px;margin-right:8px;vertical-align:-1px;border-radius:1px 2px 2px 2px;background:#D9B676;box-shadow:inset 0 -1px rgba(120,85,30,.25);clip-path:polygon(0 0,40% 0,50% 18%,100% 18%,100% 100%,0 100%)}
 .pane .d{color:var(--gray);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pane .list li.cur .d{color:var(--ink)}
 .pane li a{cursor:pointer}

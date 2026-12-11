@@ -17,7 +17,9 @@
 html[data-theme="dark"]{--bg:#171717;--ink:#f2f2f2;--text:#d9d9d9;--gray:#aaa;--hair:#383838;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text)}
-html{overflow-x:clip}
+/* No double-tap zoom on taps (pinch zoom still works), and no font boosting on rotate */
+html{overflow-x:clip;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,select{touch-action:manipulation}
 body{font:17px/1.5 var(--serif);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:disabled{opacity:.35;cursor:default}
@@ -63,7 +65,8 @@ html[data-theme="dark"] .mode::before{background-image:var(--steel-toggle-dark)}
 
 /* ---------- The folder stack ---------- */
 .stack{position:relative}
-.tabs{position:relative;z-index:3;display:flex;align-items:flex-end;padding:0 16px;margin-bottom:-1px}
+/* Tabs are drawn by script; reserve their row so the folder never shifts */
+.tabs{position:relative;z-index:3;display:flex;align-items:flex-end;min-height:calc(var(--tab-h) + 2 * var(--step));padding:0 16px;margin-bottom:-1px}
 .tab{--d:0;position:relative;flex:0 1 200px;min-width:88px;height:var(--tab-h);margin-right:-8px;margin-bottom:calc(var(--d) * var(--step));z-index:calc(10 - var(--d));transition:margin-bottom .38s var(--ease)}
 /* Die-cut tab: a trapezoid with rounded shoulders, cut from the same stock */
 .tab::before,.tab::after{content:"";position:absolute;inset:0 0 -2px;border-radius:10px 10px 0 0;transform:perspective(60px) rotateX(7deg);transform-origin:50% 100%}

@@ -89,10 +89,22 @@ const tabs = folders.map(k => {
   const b = btn('tab', null, () => (stack.dataset.open === 'true' && key === k ? closeFolder() : openFolder(k, b))); b.id = `tab-${k}`; b.dataset.folder = k;
   b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'inside');
   b.append(el('span', '', folderLabel(k)));
+  for (const ev of ['pointerenter', 'pointerdown', 'focus']) b.addEventListener(ev, () => warm(k), {once: true, passive: true});
   tabsEl.append(b); return b;
 });
 edges.replaceChildren(...folders.slice(1).map(() => el('i')));
 lid.onclick = () => openFolder(HL.key, lid);
+lid.addEventListener('pointerdown', () => warm(HL.key), {once: true, passive: true});
+
+// Start fetching a folder's first images as soon as a finger or cursor reaches its tab.
+const warmed = new Set();
+function warm(k) {
+  if (warmed.has(k)) return; warmed.add(k);
+  const srcs = k === HL.key ? [slidePath(...selected[0])] : talks.filter(t => yearOf(t) === k).slice(0, 6).map(t => thumbPath(t.id, t.pages[0]));
+  for (const src of srcs) { const i = new Image(); i.src = src; }
+}
+// The Superdeck's first slide is small: fetch it once the page is idle.
+addEventListener('load', () => (window.requestIdleCallback || setTimeout)(() => warm(HL.key), {timeout: 2000}), {once: true});
 
 // Depth 0 is the folder in front. The open folder moves to the front; the rest keep their order behind it.
 function restack(front) {
@@ -149,9 +161,10 @@ function showCovers(year) {
   view = 'covers'; deckId = '';
   const list = talks.filter(t => yearOf(t) === year);
   crumb([year, `${plural(list.length, 'talk')}, ${list.reduce((x, t) => x + t.pages.length, 0)} slides`]);
-  $('#covers').replaceChildren(...list.map(d => {
+  $('#covers').replaceChildren(...list.map((d, n) => {
     const li = el('li'), b = btn('deck', null, () => { openDeck(d.id); rustle(); $('#talk-title').focus({preventScroll: true}); });
-    const im = el('img'); im.src = thumbPath(d.id, d.pages[0]); im.alt = ''; im.width = 480; im.height = 270; im.loading = 'lazy'; im.decoding = 'async';
+    const im = el('img'); im.src = thumbPath(d.id, d.pages[0]); im.alt = ''; im.width = 480; im.height = 270; im.decoding = 'async';
+    if (n >= 6) im.loading = 'lazy';
     b.append(im, el('b', '', d.title), el('small', '', [dateAndEvent(d), d.video && 'Video'].filter(Boolean).join(' · ')));
     li.append(b); return li;
   }));
@@ -228,7 +241,7 @@ function paint(animate) {
   const face = isCard ? card : im;
   if (animate && !reduced.matches) { face.classList.remove('turning'); void face.offsetWidth; face.classList.add('turning'); }
   for (const [i, b] of [...$('#index').querySelectorAll('button')].entries()) b.setAttribute('aria-current', String(i === pos));
-  for (const k of [pos - 1, pos + 1]) if (seq[k]?.kind === 'slide') { const pre = new Image(); pre.src = slidePath(seq[k].id, seq[k].n); }
+  for (const k of [pos + 1, pos + 2, pos - 1]) if (seq[k]?.kind === 'slide') { const pre = new Image(); pre.src = slidePath(seq[k].id, seq[k].n); }
   setHash(pos ? `${deckId}/${pos + (deckId === HL.key ? 0 : 1)}` : deckId);
 }
 

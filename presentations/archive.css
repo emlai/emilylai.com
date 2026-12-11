@@ -155,11 +155,18 @@ html[data-theme="dark"] .mode::before{background-image:var(--steel-toggle-dark)}
 
 /* Slide reader */
 .reader{display:grid;grid-template-columns:minmax(0,1fr) 208px;grid-template-areas:"view src" "ctl src" "idx idx";gap:16px 24px}
-.viewer{grid-area:view;margin:0;min-width:0}
+.viewer{grid-area:view;margin:0;min-width:0;position:relative;touch-action:pan-y}
+/* Click sides: a small arrow shows which way a click turns */
+@media (hover:hover) and (pointer:fine){
+  .viewer[data-side] img{cursor:pointer}
+  .viewer::after{content:"";position:absolute;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:rgba(255,253,248,.92) center/16px no-repeat;box-shadow:0 1px 4px rgba(60,40,10,.3);opacity:0;transition:opacity .15s;pointer-events:none}
+  .viewer[data-side="next"]::after{right:12px;opacity:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231a1a1a' stroke-width='1.6'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E")}
+  .viewer[data-side="prev"]::after{left:12px;opacity:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231a1a1a' stroke-width='1.6'%3E%3Cpath d='M13 8H3M7 4L3 8l4 4'/%3E%3C/svg%3E")}
+}
 .viewer img,.title-card{display:block;width:100%;height:auto;aspect-ratio:16/9;box-shadow:0 0 0 1px rgba(110,80,40,.25),0 8px 18px -10px rgba(80,55,20,.45)}
 .viewer img{object-fit:contain;background:#e8dbbf}
 .turning{animation:turn .32s ease both}
-@keyframes turn{from{opacity:.5;transform:translateX(4px)}to{opacity:1;transform:none}}
+@keyframes turn{from{opacity:.5;transform:translateX(calc(var(--dir,1) * 6px))}to{opacity:1;transform:none}}
 .source{grid-area:src;font:13px/1.45 var(--sans);color:var(--print-soft)}
 .source h3{margin:0 0 16px;font:400 22px/1.2 var(--serif);color:var(--print);outline:0}
 .source dl{margin:0;display:grid;gap:8px}
@@ -184,7 +191,7 @@ html[data-theme="dark"] .mode::before{background-image:var(--steel-toggle-dark)}
 .index .mini{display:flex;align-items:center;justify-content:center;padding:8px;background:#fffdf8;font:400 12px/1.15 var(--serif);font-style:normal;color:var(--print);text-align:center}
 .index button[aria-current="true"]{background:rgba(255,252,244,.9);box-shadow:0 0 0 1px rgba(110,80,40,.45);color:var(--print)}
 
-/* Highlights cover and end card: a white title page */
+/* Superdeck cover and end card: a white title page */
 .title-card{background:#fffdf8;color:#1a1a1a;container-type:inline-size}
 .tc{height:100%;display:flex;flex-direction:column;justify-content:center;padding:6cqw 7cqw}
 .tc-kicker{margin:0 0 2.4cqw;font:max(11px,1.5cqw)/1.3 var(--sans);letter-spacing:.075em;text-transform:uppercase;color:#777}

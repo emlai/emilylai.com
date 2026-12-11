@@ -18,7 +18,7 @@ for f in slides/NEWDECK-*.webp; do cwebp -quiet -resize 480 0 -q 70 "$f" -o "thu
 
 ## Deep links
 
-`#highlights`, `#highlights/5`, `#2025`, `#ETHF`, `#ETHF/12`. Old `#start` links still work.
+`#superdeck`, `#superdeck/5`, `#2025`, `#ETHF`, `#ETHF/12`. Old `#highlights` and `#start` links still work.
 
 ## Art
 

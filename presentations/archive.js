@@ -12,19 +12,20 @@ const yearOf = t => t.date.slice(-4);
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const dateAndEvent = t => [t.date, t.event].filter(Boolean).join(' · ');
 
-// Highlights: slides picked from across the archive, in one order, with its own cover and end card.
-const HL = {key: 'highlights', label: 'Highlights', title: 'From first users to repeat users'};
+// Superdeck: slides picked from across the archive, in one order, with its own cover and end card.
+const HL = {key: 'superdeck', label: 'Superdeck', title: 'From first users to repeat users'};
 const hlSections = [];
 { let at = 0; for (const [name, count] of sections) { hlSections.push({name, from: at, to: at + count - 1}); at += count; } }
 const sectionAt = i => hlSections.find(s => i >= s.from && i <= s.to)?.name || '';
-const hlSummary = `${selected.length} slides from ${new Set(selected.map(s => s[0])).size} talks`;
+const hlSummary = `${Math.floor(selected.length / 10) * 10}+ slides from ${new Set(selected.map(s => s[0])).size} talks`;
 
-// Folders: Highlights first, then one per year in the manifest, newest first.
+// Folders: Superdeck first, then one per year in the manifest, newest first.
 const years = [...new Set(talks.map(yearOf))].sort((a, b) => b - a);
 const folders = [HL.key, ...years];
 const folderLabel = k => k === HL.key ? HL.label : k;
 
 const stack = $('#stack'), tabsEl = $('#tabs'), edges = $('#edges'), lid = $('#lid'), inside = $('#inside'), sheet = $('#sheet');
+const viewer = $('.viewer');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 let key = '', view = '', seq = [], pos = 0, deckId = '', trigger = null, settleTimer = 0;
@@ -157,10 +158,10 @@ function showCovers(year) {
   $('#listing').hidden = false; $('#reading').hidden = true;
 }
 
-/* ---------- Highlights cover and end card ---------- */
+/* ---------- Superdeck cover and end card ---------- */
 function coverCard() {
   const c = el('div', 'tc');
-  c.append(el('p', 'tc-kicker', 'Highlights from all slides'), el('p', 'tc-title', HL.title));
+  c.append(el('p', 'tc-kicker', 'Superdeck'), el('p', 'tc-title', HL.title));
   const ol = el('ol', 'tc-contents');
   for (const s of hlSections) {
     const b = btn('', null, () => turn(s.from + 1));
@@ -172,7 +173,7 @@ function coverCard() {
 }
 function endCard() {
   const c = el('div', 'tc');
-  c.append(el('p', 'tc-kicker', 'End of highlights'), el('p', 'tc-title', 'Explore every talk'));
+  c.append(el('p', 'tc-kicker', 'End of the superdeck'), el('p', 'tc-title', 'Explore every talk'));
   const row = el('p', 'tc-row');
   for (const y of years) row.append(btn('tc-link', `${y} →`, () => openFolder(y)));
   c.append(row); return c;
@@ -206,6 +207,7 @@ function paint(animate) {
   const s = seq[pos], im = $('#slide'), card = $('#card'), isCard = s.kind !== 'slide';
   im.hidden = isCard; card.hidden = !isCard;
   $('.reader').classList.toggle('carded', isCard);
+  if (isCard) delete viewer.dataset.side;
   if (isCard) card.replaceChildren(s.kind === 'cover' ? coverCard() : endCard());
   else {
     const d = lookup[s.id];
@@ -230,7 +232,7 @@ function paint(animate) {
   setHash(pos ? `${deckId}/${pos + (deckId === HL.key ? 0 : 1)}` : deckId);
 }
 
-function turn(i) { if (i === pos || i < 0 || i >= seq.length) return; pos = i; paint(true); rustle(true); }
+function turn(i) { if (i === pos || i < 0 || i >= seq.length) return; viewer.style.setProperty('--dir', i > pos ? 1 : -1); pos = i; paint(true); rustle(true); }
 
 function setIndex(on) {
   const box = $('#index'), b = $('#all');
@@ -259,22 +261,43 @@ document.addEventListener('keydown', e => {
   if (stack.dataset.open !== 'true' || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Escape') { closeFolder(); return; }
   if (view !== 'deck' || /^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName || '')) return;
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); turn(pos + (e.key === 'ArrowLeft' ? -1 : 1)); }
+  const onControl = /^(BUTTON|A)$/.test(e.target.tagName || '');
+  const step = {ArrowLeft: -1, ArrowRight: 1, PageUp: -1, PageDown: 1}[e.key] ?? (e.key === ' ' && !onControl ? (e.shiftKey ? -1 : 1) : 0);
+  if (step) { e.preventDefault(); turn(pos + step); }
+  else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); turn(e.key === 'Home' ? 0 : seq.length - 1); }
 });
 
-// Swipe to turn on touch screens.
-let touchX = null;
-const viewer = $('.viewer');
-viewer.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, {passive: true});
+// Click the left third of a slide to go back, anywhere else to go forward.
+const slideImg = $('#slide');
+const sideAt = e => e.offsetX < slideImg.clientWidth / 3 ? 'prev' : 'next';
+const markSide = e => { const s = e && sideAt(e); if (s && (s === 'prev' ? pos > 0 : pos < seq.length - 1)) viewer.dataset.side = s; else delete viewer.dataset.side; };
+slideImg.addEventListener('click', e => { turn(pos + (sideAt(e) === 'prev' ? -1 : 1)); markSide(seq[pos].kind === 'slide' && e); });
+slideImg.addEventListener('mousemove', markSide);
+slideImg.addEventListener('mouseleave', () => markSide());
+
+// Swipe to turn: finger on touch screens, two-finger swipe on a trackpad.
+let touchX = null, touchY = 0;
+viewer.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, {passive: true});
 viewer.addEventListener('touchend', e => {
-  if (touchX === null) return; const dx = e.changedTouches[0].clientX - touchX; touchX = null;
-  if (Math.abs(dx) > 40) turn(pos + (dx < 0 ? 1 : -1));
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY; touchX = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(pos + (dx < 0 ? 1 : -1));
 });
+let wheelSum = 0, wheelDone = false, wheelQuiet = 0;
+viewer.addEventListener('wheel', e => {
+  if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  // One turn per gesture: wait for the trackpad's momentum to stop before the next.
+  clearTimeout(wheelQuiet); wheelQuiet = setTimeout(() => { wheelSum = 0; wheelDone = false; }, 180);
+  if (wheelDone) return;
+  wheelSum += e.deltaX;
+  if (Math.abs(wheelSum) > 60) { turn(pos + (wheelSum > 0 ? 1 : -1)); wheelDone = true; }
+}, {passive: false});
 
-/* ---------- Deep links: #highlights, #highlights/5, #2025, #ETHF, #ETHF/12 (#start still works) ---------- */
+/* ---------- Deep links: #superdeck, #superdeck/5, #2025, #ETHF, #ETHF/12 (#highlights and #start still work) ---------- */
 function route() {
   let [target, n] = decodeURIComponent(location.hash.slice(1)).split('/');
-  if (target === 'start') target = HL.key;
+  if (target === 'start' || target === 'highlights') target = HL.key;
   if (!target) { if (stack.dataset.open === 'true') closeFolder(); return; }
   if (folders.includes(target)) {
     openFolder(target, null, {quiet: true, fromHash: true});

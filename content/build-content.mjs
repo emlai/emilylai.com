@@ -43,6 +43,8 @@ for(const r of data){const [bucket,order,dates,title,type,urls,bullets,series,st
  if(streamOrder)it.streamOrder=streamOrder[1].match(/\d{15,}/g)||[];
  if(/text before media/i.test(notes||''))it.textBeforeMedia=true;
  if(/hide reader title/i.test(notes||''))it.hideTitle=true;
+ // "pin" marks an entry to stand out at the top of its list.
+ if(/(?:^|\n)pin\s*(?:\n|$)/i.test(notes||''))it.pin=true;
  const deck=(notes||'').match(/(?:^|\n)deck:\s*(\S+)/);
  if(deck)it.deck=JSON.parse(fs.readFileSync(deck[1],'utf8'));
  const linkLabel=(notes||'').match(/(?:^|\n)link label:\s*([^\n]+)/i);

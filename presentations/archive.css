@@ -50,7 +50,8 @@ html[data-theme="dark"] .mode::before{background-image:var(--steel-toggle-dark)}
 
 /* Page heading, same pattern as the other standalone pages */
 .hero{max-width:1180px;margin:40px auto 0;padding:0 40px}
-.subtitle{max-width:760px;margin:0;color:var(--text);font:18px/1.45 var(--serif)}
+.subtitle{max-width:760px;margin:0;text-wrap:pretty;color:var(--text);font:18px/1.45 var(--serif)}
+.subtitle+.subtitle{margin-top:12px}
 
 .desk{max-width:1180px;margin:0 auto;padding:32px 40px 64px;overflow-x:clip}
 .stack{max-width:920px}

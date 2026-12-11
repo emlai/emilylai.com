@@ -19,13 +19,12 @@ await writeFile('dist/site.min.js',result.code);
 await build({entryPoints:['silver-toggle/silver-toggle.js'],outfile:'silver-toggle/silver-toggle.min.js',bundle:true,minify:true,format:'esm',target:'es2020',legalComments:'eof'});
 await import('../content/build-standalone-article.mjs');
 await import('../content/build-peptides-article.mjs');
-await build({entryPoints:['style.css'],outfile:'dist/style.min.css',minify:true});
 const hash=async path=>hashOf(await readFile(path));
 let html=await readFile('index.html','utf8');
 html=html.replace(/:root\{--steel-toggle-light:url\("data:image\/png;base64,[^"]+"\);--steel-toggle-dark:url\("data:image\/png;base64,[^"]+"\)\}/,':root{--steel-toggle-light:url("silver-toggle/toggle-light.webp");--steel-toggle-dark:url("silver-toggle/toggle-dark.webp")}');
 html=html.replace(/<link rel="modulepreload"[^>]*>/g,'');
 // Inline the stylesheet so first paint needs no second round trip.
-const css=await readFile('dist/style.min.css','utf8');
+const css=(await build({entryPoints:['style.css'],outfile:'style.min.css',minify:true,write:false})).outputFiles[0].text;
 const cssTag=/<link rel="stylesheet"[^>]*>|<style id="site-css">[^<]*<\/style>/;
 if(!cssTag.test(html))throw new Error('index.html needs a stylesheet link or <style id="site-css">');
 html=html.replace(cssTag,()=>`<style id="site-css">${css}</style>`);

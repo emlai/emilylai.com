@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const btn = (cls, text, onclick) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = onclick; return b; };
-const {talks, selected, sections, paper} = window.archive;
+const {talks, selected, sections} = window.archive;
 const lookup = Object.fromEntries(talks.map(t => [t.id, t]));
 const pad = n => String(n).padStart(2, '0');
 const slidePath = (id, n) => `slides/${id}-${pad(n)}.webp`;
@@ -64,7 +64,8 @@ async function rustle(soft = false) {
   if (muted) return;
   try {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    if (!audioImg.src) { audioImg.src = paper; await audioImg.decode(); }
+    // The rustle is a short recording packed into a tiny PNG, fetched on the first click only.
+    if (!audioImg.src) { audioImg.src = 'art/sound.png'; await audioImg.decode(); }
     cx ??= new AC(); await cx.resume();
     if (muted || !getClip()) return;
     try { playing?.stop(); } catch {}

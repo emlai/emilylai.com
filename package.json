@@ -1,1 +1,1 @@
-{"private":true,"scripts":{"build":"node scripts/build.mjs"},"devDependencies":{"esbuild":"0.25.9"}}
+{"private":true,"scripts":{"lint": "oxlint .", "build":"node scripts/build.mjs"},"devDependencies":{"esbuild":"0.25.9","oxlint":"1.99.0"}}
